@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Stopwatch App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Smooth glow animation */
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 10px #6366f1; }
+      50% { box-shadow: 0 0 25px #818cf8; }
+      100% { box-shadow: 0 0 10px #6366f1; }
+    }
+
+    /* Slide fade animation for laps */
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .lap-anim { animation: slideFade 0.3s ease-in-out; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-indigo-900 to-black flex items-center justify-center min-h-screen p-4">
+
+  <div class="bg-gray-800/40 backdrop-blur-xl text-white p-8 rounded-3xl shadow-2xl border border-white/10 w-full max-w-lg text-center animate-[pulseGlow_3s_ease-in-out_infinite]">
+
+    <h1 class="text-4xl font-bold mb-6 tracking-wide">⏱️ Super Stopwatch</h1>
+
+    <!-- Timer Display -->
+    <div id="display" class="text-5xl font-mono mb-8 tracking-widest select-none drop-shadow-xl transition-all duration-300">
+      00 : 00 : 00 : 000
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex flex-wrap gap-3 justify-center mb-8">
+      <button id="startBtn" class="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-500 transition shadow-lg active:scale-95">Start</button>
+      <button id="pauseBtn" class="px-4 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 transition shadow-lg active:scale-95" disabled>Pause</button>
+      <button id="resumeBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 transition shadow-lg active:scale-95" disabled>Resume</button>
+      <button id="resetBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 transition shadow-lg active:scale-95" disabled>Reset</button>
+      <button id="lapBtn" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 transition shadow-lg active:scale-95" disabled>Lap</button>
+    </div>
+
+    <!-- Lap List -->
+    <div class="bg-gray-900/40 p-4 rounded-2xl max-h-60 overflow-y-auto border border-white/10 shadow-inner">
+      <h2 class="text-xl font-semibold mb-3">🏁 Lap Times</h2>
+      <ul id="laps" class="space-y-2"></ul>
+    </div>
+  </div>
+
+<script>
+  let startTime = 0, elapsedTime = 0, interval;
+  const display = document.getElementById("display");
+  const lapsList = document.getElementById("laps");
+  const laps = [];
+
+  const startBtn = document.getElementById("startBtn");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const resumeBtn = document.getElementById("resumeBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const lapBtn = document.getElementById("lapBtn");
+
+  function updateDisplay() {
+    const time = elapsedTime;
+    const hrs = Math.floor(time / 3600000);
+    const mins = Math.floor((time % 3600000) / 60000);
+    const secs = Math.floor((time % 60000) / 1000);
+    const ms = time % 1000;
+
+    display.textContent =
+      `${String(hrs).padStart(2, '0')} : ` +
+      `${String(mins).padStart(2, '0')} : ` +
+      `${String(secs).padStart(2, '0')} : ` +
+      `${String(ms).padStart(3, '0')}`;
+
+    display.classList.add("scale-105");
+    setTimeout(() => display.classList.remove("scale-105"), 150);
+  }
+
+  function start() {
+    startTime = Date.now() - elapsedTime;
+    interval = setInterval(() => {
+      elapsedTime = Date.now() - startTime;
+      updateDisplay();
+    }, 10);
+
+    startBtn.disabled = true;
+    pauseBtn.disabled = false;
+    resetBtn.disabled = false;
+    lapBtn.disabled = false;
+  }
+
+  function pause() {
+    clearInterval(interval);
+
+    pauseBtn.disabled = true;
+    resumeBtn.disabled = false;
+  }
+
+  function resume() {
+    start();
+    resumeBtn.disabled = true;
+    pauseBtn.disabled = false;
+  }
+
+  function reset() {
+    clearInterval(interval);
+    elapsedTime = 0;
+    updateDisplay();
+    laps.length = 0;
+    lapsList.innerHTML = "";
+
+    startBtn.disabled = false;
+    pauseBtn.disabled = true;
+    resumeBtn.disabled = true;
+    resetBtn.disabled = true;
+    lapBtn.disabled = true;
+  }
+
+  function addLap() {
+    laps.push(elapsedTime);
+    const li = document.createElement("li");
+    li.className = "bg-indigo-700/40 p-2 rounded-xl text-left lap-anim border border-indigo-400/20";
+
+    const time = elapsedTime;
+    const hrs = Math.floor(time / 3600000);
+    const mins = Math.floor((time % 3600000) / 60000);
+    const secs = Math.floor((time % 60000) / 1000);
+    const ms = time % 1000;
+
+    li.textContent = `Lap ${laps.length}: ${String(hrs).padStart(2, '0')} : ${String(mins).padStart(2, '0')} : ${String(secs).padStart(2, '0')} : ${String(ms).padStart(3, '0')}`;
+    lapsList.appendChild(li);
+  }
+
+  startBtn.onclick = start;
+  pauseBtn.onclick = pause;
+  resumeBtn.onclick = resume;
+  resetBtn.onclick = reset;
+  lapBtn.onclick = addLap;
+</script>
+</body>
+</html>
